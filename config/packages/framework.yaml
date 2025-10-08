@@ -16,6 +16,9 @@ framework:
     #fragments: true
     php_errors:
         log: true
+    
+    assets:
+        base_path: '/startbootstrap-bare-gh-pages'
 
 when@test:
     framework:

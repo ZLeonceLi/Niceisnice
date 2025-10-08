@@ -1,0 +1,10 @@
+bootstrap_menu:
+  menus:
+    main:
+      items:
+        catalogues:
+          label: 'Catalogues'
+          route: 'catalogue_list'
+        carnets:
+          label: 'Carnets'
+          route: 'app_carnet_index'
