@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Carnet;
 use App\Entity\Lieu;
+use App\Entity\Member;
 use App\Form\CarnetType;
 use App\Repository\CarnetRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,14 +21,15 @@ final class CarnetController extends AbstractController
     public function index(CarnetRepository $carnetRepository): Response
     {
         return $this->render('carnet/index.html.twig', [
-            'carnets' => $carnetRepository->findAll(),
+            'carnets' => $carnetRepository->findBy(['isPublic' => true]),
         ]);
     }
 
-    #[Route('/new', name: 'app_carnet_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    #[Route('/new/{id}', name: 'app_carnet_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $entityManager, Member $member): Response
     {
         $carnet = new Carnet();
+        $carnet->setAuteur($member);
         $form = $this->createForm(CarnetType::class, $carnet);
         $form->handleRequest($request);
 
@@ -35,7 +37,7 @@ final class CarnetController extends AbstractController
             $entityManager->persist($carnet);
             $entityManager->flush();
 
-            return $this->redirectToRoute('app_carnet_index', [], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('app_member_show', ['id' => $member->getId()], Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('carnet/new.html.twig', [
@@ -61,7 +63,9 @@ final class CarnetController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
 
-            return $this->redirectToRoute('app_carnet_index', [], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('app_member_show',
+                ['id' => $carnet->getAuteur()->getId()],
+                Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('carnet/edit.html.twig', [
@@ -73,12 +77,14 @@ final class CarnetController extends AbstractController
     #[Route('/{id}', name: 'app_carnet_delete', methods: ['POST'])]
     public function delete(Request $request, Carnet $carnet, EntityManagerInterface $entityManager): Response
     {
+        $memberId = $carnet->getAuteur()->getId();
+
         if ($this->isCsrfTokenValid('delete'.$carnet->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($carnet);
             $entityManager->flush();
         }
 
-        return $this->redirectToRoute('app_carnet_index', [], Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('app_member_show', ['id' => $memberId], Response::HTTP_SEE_OTHER);
     } 
 
     #[Route('/lieu/{id}', name: 'app_carnet_lieu_show', methods: ['GET'])]

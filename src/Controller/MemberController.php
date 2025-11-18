@@ -26,4 +26,5 @@ class MemberController extends AbstractController
             'member' => $member,
         ]);
     }
+    
 }

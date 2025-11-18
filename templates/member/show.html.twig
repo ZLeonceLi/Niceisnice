@@ -25,6 +25,37 @@
 
     <a href="{{ path('app_catalogue_show', {'id' : member.catalogue.id}) }}"> mon catalogue </a>
 
+    <h2>Mes Carnets</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Titre</th>
+                <th>Description</th>
+                <th>IsPublic</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for carnet in member.carnets %}
+            <tr>
+                <td>{{ carnet.id }}</td>
+                <td>{{ carnet.titre }}</td>
+                <td>{{ carnet.description }}</td>
+                <td>{{ carnet.isPublic ? 'Yes' : 'No' }}</td>
+                <td>
+                    <a href="{{ path('app_carnet_show', {'id': carnet.id}) }}">show</a>
+                    <a href="{{ path('app_carnet_edit', {'id': carnet.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
 
+    <a href="{{ path('app_carnet_new', {'id': member.id}) }}">Create new carnet</a>
 
 {% endblock %}

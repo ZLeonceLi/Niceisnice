@@ -17,13 +17,17 @@ class CarnetType extends AbstractType
             ->add('titre')
             ->add('description')
             ->add('isPublic')
-            ->add('auteur_id')
             ->add('lieux', EntityType::class, [
                 'class' => Lieu::class,
                 'choice_label' => 'id',
                 'multiple' => true,
             ])
         ;
+
+        // Add auteur field as disabled to show it but prevent modification
+        $builder->add('auteur', null, [
+            'disabled' => true,
+        ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

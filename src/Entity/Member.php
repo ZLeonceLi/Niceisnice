@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\MemberRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -37,6 +39,17 @@ class Member implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 255)]
     private ?string $name = null;
+
+    /**
+     * @var Collection<int, Carnet>
+     */
+    #[ORM\OneToMany(targetEntity: Carnet::class, mappedBy: 'auteur')]
+    private Collection $carnets;
+
+    public function __construct()
+    {
+        $this->carnets = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -128,6 +141,36 @@ class Member implements UserInterface, PasswordAuthenticatedUserInterface
     public function setName(string $name): static
     {
         $this->name = $name;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Carnet>
+     */
+    public function getCarnets(): Collection
+    {
+        return $this->carnets;
+    }
+
+    public function addCarnet(Carnet $carnet): static
+    {
+        if (!$this->carnets->contains($carnet)) {
+            $this->carnets->add($carnet);
+            $carnet->setAuteur($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCarnet(Carnet $carnet): static
+    {
+        if ($this->carnets->removeElement($carnet)) {
+            // set the owning side to null (unless already changed)
+            if ($carnet->getAuteur() === $this) {
+                $carnet->setAuteur(null);
+            }
+        }
 
         return $this;
     }

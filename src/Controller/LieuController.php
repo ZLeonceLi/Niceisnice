@@ -66,7 +66,9 @@ final class LieuController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
 
-            return $this->redirectToRoute('app_lieu_index', [], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('app_catalogue_show',
+                ['id' => $lieu->getCatalogue()->getId()],
+                Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('lieu/edit.html.twig', [
@@ -78,11 +80,13 @@ final class LieuController extends AbstractController
     #[Route('/{id}', name: 'app_lieu_delete', methods: ['POST'])]
     public function delete(Request $request, Lieu $lieu, EntityManagerInterface $entityManager): Response
     {
+        $catalogueId = $lieu->getCatalogue()->getId();
+
         if ($this->isCsrfTokenValid('delete'.$lieu->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($lieu);
             $entityManager->flush();
         }
 
-        return $this->redirectToRoute('app_lieu_index', [], Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('app_catalogue_show', ['id' => $catalogueId], Response::HTTP_SEE_OTHER);
     }
 }

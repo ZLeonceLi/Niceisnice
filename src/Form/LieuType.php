@@ -17,22 +17,19 @@ class LieuType extends AbstractType
         $builder
             ->add('nom')
             ->add('type')
-            ->add('catalogue', EntityType::class, [
-                'class' => Catalogue::class,
-                'choice_label' => 'id',
-                'label' => 'Catalogue'
-            ])
+            ->add('description')
             ->add('carnets', EntityType::class, [
                 'class' => Carnet::class,
                 'choice_label' => 'id',
                 'multiple' => true,
+                'required' => false,
             ])
-            ->add('description')
         ;
+
+        // Add catalogue field as disabled to show it but prevent modification
         $builder->add('catalogue', null, [
-                          'disabled'   => true,
-                  ])
-          ;
+            'disabled' => true,
+        ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

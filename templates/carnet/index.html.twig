@@ -12,7 +12,7 @@
                 <th>Titre</th>
                 <th>Description</th>
                 <th>IsPublic</th>
-                <th>Auteur_id</th>
+                <th>Auteur</th>
                 <th>actions</th>
             </tr>
         </thead>
@@ -23,7 +23,7 @@
                 <td>{{ carnet.titre }}</td>
                 <td>{{ carnet.description }}</td>
                 <td>{{ carnet.isPublic ? 'Yes' : 'No' }}</td>
-                <td>{{ carnet.auteurId }}</td>
+                <td>{{ carnet.auteur ? carnet.auteur.name : 'N/A' }}</td>
                 <td>
                     <a href="{{ path('app_carnet_show', {'id': carnet.id}) }}">show</a>
                     <a href="{{ path('app_carnet_edit', {'id': carnet.id}) }}">edit</a>
@@ -36,6 +36,4 @@
         {% endfor %}
         </tbody>
     </table>
-
-    <a href="{{ path('app_carnet_new') }}">Create new</a>
 {% endblock %}

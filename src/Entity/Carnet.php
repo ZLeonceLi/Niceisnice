@@ -30,8 +30,9 @@ class Carnet
     #[ORM\ManyToMany(targetEntity: Lieu::class, inversedBy: 'carnets')]
     private Collection $lieux;
 
-    #[ORM\Column]
-    private ?int $auteur_id = null;
+    #[ORM\ManyToOne(targetEntity: Member::class)]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Member $auteur = null;
 
     public function __construct()
     {
@@ -103,14 +104,14 @@ class Carnet
         return $this;
     }
 
-    public function getAuteurId(): ?int
+    public function getAuteur(): ?Member
     {
-        return $this->auteur_id;
+        return $this->auteur;
     }
 
-    public function setAuteurId(int $auteur_id): static
+    public function setAuteur(?Member $auteur): static
     {
-        $this->auteur_id = $auteur_id;
+        $this->auteur = $auteur;
 
         return $this;
     }

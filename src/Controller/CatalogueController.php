@@ -8,6 +8,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use App\Repository\catalogueRepository;
 use App\Entity\Catalogue;
 use App\Entity\Lieu;
+use App\Entity\Carnet;
 use Doctrine\Persistence\ManagerRegistry;
 
 
