@@ -35,6 +35,9 @@ class Member implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\JoinColumn(nullable: true)]
     private ?Catalogue $catalogue = null;
 
+    #[ORM\Column(length: 255)]
+    private ?string $name = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -113,6 +116,18 @@ class Member implements UserInterface, PasswordAuthenticatedUserInterface
     public function setCatalogue(?Catalogue $catalogue): static
     {
         $this->catalogue = $catalogue;
+
+        return $this;
+    }
+
+    public function getName(): ?string
+    {
+        return $this->name;
+    }
+
+    public function setName(string $name): static
+    {
+        $this->name = $name;
 
         return $this;
     }

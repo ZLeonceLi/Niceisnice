@@ -8,7 +8,7 @@
     <table class="table">
         <li>
         {%  for catalogue in catalogues %}
-            <ul><a href="{{ path('catalogue_show', {'id': catalogue.id})}}">{{catalogue.nom}}</a></ul>
+            <ul><a href="{{ path('app_catalogue_show', {'id': catalogue.id})}}">{{catalogue.nom}}</a></ul>
         {% endfor %} 
         </li>
 

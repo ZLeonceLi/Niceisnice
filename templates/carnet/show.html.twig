@@ -35,4 +35,20 @@
     <a href="{{ path('app_carnet_edit', {'id': carnet.id}) }}">edit</a>
 
     {{ include('carnet/_delete_form.html.twig') }}
+    <h2>Lieux</h2>
+<ul>
+    {% for lieu in carnet.lieux %}
+    <li>
+        <a href="{{ path('app_carnet_lieu_show',
+                    {
+                        'carnet_id': carnet.id,
+                        'lieu_id': lieu.id
+                    }
+                ) }}">{{ lieu.nom }} ({{ lieu.type }})</a>
+    </li>
+    {% endfor %}
+</ul>
+
+<a href="{{ path('app_catalogue_show', { 'id': carnet.catalogue.id}) }}">back to catalogue</a>
+
 {% endblock %}

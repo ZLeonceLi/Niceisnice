@@ -15,13 +15,13 @@
             </tr>
         </thead>
         <tbody>
-        {% for lieu in lieus %}
+        {% for lieu in lieux %}
             <tr>
                 <td>{{ lieu.id }}</td>
                 <td>{{ lieu.nom }}</td>
                 <td>{{ lieu.type }}</td>
                 <td>
-                    <a href="{{ path('app_lieu_show', {'id': lieu.id}) }}">show</a>
+                    <a href="{{ path('app_lieu_show', {id: lieu.id}) }}">show</a>
                     <a href="{{ path('app_lieu_edit', {'id': lieu.id}) }}">edit</a>
                 </td>
             </tr>
@@ -33,5 +33,4 @@
         </tbody>
     </table>
 
-    <a href="{{ path('app_lieu_new') }}">Create new</a>
 {% endblock %}

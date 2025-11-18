@@ -31,6 +31,8 @@ class Lieu
     #[ORM\ManyToMany(targetEntity: Carnet::class, mappedBy: 'lieux')]
     private Collection $carnets;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $description = null;
     
     public function __construct()
     {
@@ -105,4 +107,15 @@ class Lieu
         return $this;
     }
 
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function setDescription(?string $description): static
+    {
+        $this->description = $description;
+
+        return $this;
+    }
 }

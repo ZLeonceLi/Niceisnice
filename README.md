@@ -66,4 +66,8 @@ re-création du schéma (*symfony console doctrine:schema:create*)
 Appel à make:entity pour générer le nouveau code PHP 
 Application des changements sur le schéma de la base (commandes doctrine:database et doctrine:schema…)
 Ajout dans le code PHP des Fixtures du code de chargement de données de tests minimales (via yield, etc.)
-Chargement des nouvelles données de tests pour cette entité, pour vérifier que ça fonctionne (avec fixtures:load)# QH2OTA
+Chargement des nouvelles données de tests pour cette entité, pour vérifier que ça fonctionne (avec fixtures:load)
+
+
+## avancé 
+à faire : 13

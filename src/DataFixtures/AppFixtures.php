@@ -41,17 +41,17 @@ class AppFixtures extends Fixture
         $catalogues = [];
 
         $catalogue1 = new Catalogue();
-        $catalogue1->setNom('Catalogue de Zifan');
+        $catalogue1->setNom('Catalogue de Leonce');
         $manager->persist($catalogue1);
         $catalogues[] = $catalogue1;
 
         $catalogue2 = new Catalogue();
-        $catalogue2->setNom('Catalogue de Zephyr');
+        $catalogue2->setNom('Catalogue de Laura');
         $manager->persist($catalogue2);
         $catalogues[] = $catalogue2;
 
         $catalogue3 = new Catalogue();
-        $catalogue3->setNom('Catalogue de Zoe');
+        $catalogue3->setNom('Catalogue de Elisa');
         $manager->persist($catalogue3);
         $catalogues[] = $catalogue3;
 
@@ -72,11 +72,12 @@ class AppFixtures extends Fixture
             }
         }
 
-        foreach ($this->membersGenerator() as [$email, $plainPassword, $catalogueIndex]) {
+        foreach ($this->membersGenerator() as [$name, $email, $plainPassword, $catalogueIndex]) {
             $user = new Member();
             $password = $this->hasher->hashPassword($user, $plainPassword);
             $user->setEmail($email);
             $user->setPassword($password);
+            $user->setName($name);
 
             // Assigner un catalogue au membre
             if ($catalogueIndex !== null && isset($catalogues[$catalogueIndex])) {
@@ -104,9 +105,9 @@ class AppFixtures extends Fixture
      */
     private function membersGenerator()
     {
-        yield ['zifan@localhost','123456', 0];  // Catalogue de Zifan
-        yield ['zephyr@localhost','123456', 1];    // Catalogue de Zephyr
-        yield ['zoe@localhost','123456', 2];      // Catalogue de Zoe
+        yield ['Leonce','leonce@localhost','123456', 0];  // Catalogue de Leonce
+        yield ['Laura','laura@localhost','123456', 1];    // Catalogue de Laura
+        yield ['Elisa','elisa@localhost','123456', 2];      // Catalogue de Elisa
     }
 
     

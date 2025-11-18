@@ -95,4 +95,10 @@ class Catalogue
 
         return $this;
     }
+
+    public function __toString(): string
+    {
+    return $this->getNom() ?? 'Catalogue sans nom';
+
+    }
 }

@@ -20,13 +20,19 @@ class LieuType extends AbstractType
             ->add('catalogue', EntityType::class, [
                 'class' => Catalogue::class,
                 'choice_label' => 'id',
+                'label' => 'Catalogue'
             ])
             ->add('carnets', EntityType::class, [
                 'class' => Carnet::class,
                 'choice_label' => 'id',
                 'multiple' => true,
             ])
+            ->add('description')
         ;
+        $builder->add('catalogue', null, [
+                          'disabled'   => true,
+                  ])
+          ;
     }
 
     public function configureOptions(OptionsResolver $resolver): void

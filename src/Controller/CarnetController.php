@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Carnet;
+use App\Entity\Lieu;
 use App\Form\CarnetType;
 use App\Repository\CarnetRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -10,6 +11,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 
 #[Route('/carnet')]
 final class CarnetController extends AbstractController
@@ -77,5 +79,39 @@ final class CarnetController extends AbstractController
         }
 
         return $this->redirectToRoute('app_carnet_index', [], Response::HTTP_SEE_OTHER);
+    } 
+
+    #[Route('/lieu/{id}', name: 'app_carnet_lieu_show', methods: ['GET'])]
+    public function showLieu(Lieu $lieu): Response
+    {
+        return $this->render('carnet/lieu_show.html.twig', [
+            'lieu' => $lieu,
+        ]);
     }
+
+    #[Route('/{carnet_id}/lieu/{lieu_id}',
+           methods: ['GET'],
+           name: 'app_carnet_lieu_show')]
+    public function lieuShow(
+       #[MapEntity(id: 'carnet_id')]
+       Carnet $carnet,
+       #[MapEntity(id: 'lieu_id')]
+       Lieu $lieu
+    ): Response
+   {
+        if (!$carnet->getLieux()->contains($lieu)) {
+            throw $this->createNotFoundException(
+                "Couldn't find such a lieu in this carnet!"
+            );
+        }
+        
+        // if(! $[galerie]->isPublished()) {
+        //   throw $this->createAccessDeniedException("You cannot access the requested ressource!");
+        //}
+       return $this->render('carnet/lieu_show.html.twig', [
+           'lieu' => $lieu,
+           'carnet' => $carnet,
+       ]);
+   }
+
 }

@@ -19,7 +19,7 @@
             <tr>
                 <th>lieux</th>
                 <td><ul>
-                  {%  for lieux in catalogue.lieux %}
+                  {% for lieux in catalogue.lieux %}
                   <li>
                   {{ lieux.nom }} ({{ lieux.type }})
                   </li>
@@ -28,6 +28,9 @@
         </tbody>
     </table>
 
-    <a href="{{ path('catalogue_list') }}">back to list</a>
+    <a href="{{ path('app_member_show', {'id': catalogue.member.id}) }}">back to member</a>
+    
+    <a href="{{ path('app_lieu_new', {'id': catalogue.id}) }}">Add new</a>
+
 
 {% endblock %}

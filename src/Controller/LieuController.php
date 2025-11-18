@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Lieu;
+use App\Entity\Catalogue;
 use App\Form\LieuType;
 use App\Repository\LieuRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -14,18 +15,20 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/lieu')]
 final class LieuController extends AbstractController
 {
-    #[Route(name: 'app_lieu_index', methods: ['GET'])]
+    #[Route('/', name: 'app_lieu_index', methods: ['GET'])]
     public function index(LieuRepository $lieuRepository): Response
     {
         return $this->render('lieu/index.html.twig', [
-            'lieus' => $lieuRepository->findAll(),
+            'lieux' => $lieuRepository->findAll(),
         ]);
     }
 
-    #[Route('/new', name: 'app_lieu_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    #[Route('/new/{id}', name: 'app_lieu_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $entityManager, Catalogue $catalogue): Response
     {
         $lieu = new Lieu();
+        $lieu->setCatalogue($catalogue);
+        
         $form = $this->createForm(LieuType::class, $lieu);
         $form->handleRequest($request);
 
@@ -33,12 +36,16 @@ final class LieuController extends AbstractController
             $entityManager->persist($lieu);
             $entityManager->flush();
 
-            return $this->redirectToRoute('app_lieu_index', [], Response::HTTP_SEE_OTHER);
+            // Redirection unique vers le catalogue
+            return $this->redirectToRoute('app_catalogue_show', [
+                'id' => $catalogue->getId()
+            ], Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('lieu/new.html.twig', [
             'lieu' => $lieu,
             'form' => $form,
+            'catalogue' => $catalogue, // Ajout du catalogue au template
         ]);
     }
 

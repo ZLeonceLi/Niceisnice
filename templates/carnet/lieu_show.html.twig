@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Lieu{% endblock %}
+
+{% block body %}
+    <h1>{{ lieu.nom }}</h1>
+    <p>{{ lieu.description }}</p>
+    <a href="{{ path('app_carnet_index') }}">Retour au carnet</a>
+
+    <a href="{{ path('app_carnet_show', { 'id': carnet.id}) }}">back to carnet</a>
+    
+{% endblock %}

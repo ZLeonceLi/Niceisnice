@@ -34,7 +34,7 @@ class CatalogueController extends AbstractController
      *
      * @param Integer $id (note that the id must be an integer)
      */
-    #[Route('/catalogue/{id}', name: 'catalogue_show', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[Route('/catalogue/{id}', name: 'app_catalogue_show', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function showAction(ManagerRegistry $doctrine, int $id): Response
     {
         $entityManager = $doctrine->getManager();
