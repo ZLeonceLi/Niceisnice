@@ -9,6 +9,8 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Vich\UploaderBundle\Form\Type\VichImageType;
 
 class LieuType extends AbstractType
 {
@@ -17,19 +19,20 @@ class LieuType extends AbstractType
         $builder
             ->add('nom')
             ->add('type')
-            ->add('description')
             ->add('carnets', EntityType::class, [
                 'class' => Carnet::class,
-                'choice_label' => 'id',
+                'choice_label' => 'titre',
                 'multiple' => true,
                 'required' => false,
+                'expanded' => true,
+                'by_reference' => false,
+            ])
+            ->add('imageName', TextType::class,  ['disabled' => true])
+            ->add('imageFile', VichImageType::class, ['required' => false])
+            ->add('catalogue', null, [
+            'disabled' => true,
             ])
         ;
-
-        // Add catalogue field as disabled to show it but prevent modification
-        $builder->add('catalogue', null, [
-            'disabled' => true,
-        ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

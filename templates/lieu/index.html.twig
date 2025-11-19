@@ -9,6 +9,7 @@
         <thead>
             <tr>
                 <th>Id</th>
+                <th>Image</th>
                 <th>Nom</th>
                 <th>Type</th>
                 <th>actions</th>
@@ -18,6 +19,15 @@
         {% for lieu in lieux %}
             <tr>
                 <td>{{ lieu.id }}</td>
+                <td>
+                    {% if lieu.imageName %}
+                        <img src="{{ vich_uploader_asset(lieu, 'imageFile') }}"
+                             alt="{{ lieu.nom }}"
+                             style="max-width: 100px; height: auto;"/>
+                    {% else %}
+                        <em>-</em>
+                    {% endif %}
+                </td>
                 <td>{{ lieu.nom }}</td>
                 <td>{{ lieu.type }}</td>
                 <td>
@@ -27,7 +37,7 @@
             </tr>
         {% else %}
             <tr>
-                <td colspan="4">no records found</td>
+                <td colspan="5">no records found</td>
             </tr>
         {% endfor %}
         </tbody>

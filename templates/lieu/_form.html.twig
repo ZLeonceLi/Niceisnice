@@ -1,4 +1,16 @@
-{{ form_start(form) }}
-    {{ form_widget(form) }}
-    <button class="btn">{{ button_label|default('Save') }}</button>
+{{ form_start(form, {'attr': {'enctype': 'multipart/form-data'}}) }}
+    {{ form_row(form.nom) }}
+    {{ form_row(form.type) }}
+
+    <div class="form-group">
+        {{ form_label(form.imageFile, 'Image du lieu') }}
+        {{ form_widget(form.imageFile) }}
+        {{ form_help(form.imageFile) }}
+        {{ form_errors(form.imageFile) }}
+    </div>
+
+    {{ form_row(form.carnets) }}
+    {{ form_row(form.catalogue) }}
+
+    <button class="btn btn-primary">{{ button_label|default('Save') }}</button>
 {{ form_end(form) }}

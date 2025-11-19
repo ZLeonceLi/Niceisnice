@@ -4,9 +4,21 @@
 
 {% block body %}
     <h1>{{ lieu.nom }}</h1>
-    <p>{{ lieu.description }}</p>
-    <a href="{{ path('app_carnet_index') }}">Retour au carnet</a>
 
-    <a href="{{ path('app_carnet_show', { 'id': carnet.id}) }}">back to carnet</a>
-    
+    <div style="margin: 20px 0;">
+        <p><strong>Type:</strong> {{ lieu.type }}</p>
+
+        {% if lieu.imageName %}
+            <div style="margin-top: 20px;">
+                <img src="{{ vich_uploader_asset(lieu, 'imageFile') }}"
+                     alt="{{ lieu.nom }}"
+                     style="max-width: 500px; height: auto; border-radius: 5px;"/>
+            </div>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 20px;">
+        <a href="{{ path('app_carnet_show', { 'id': carnet.id}) }}">Retour au carnet</a>
+    </div>
+
 {% endblock %}

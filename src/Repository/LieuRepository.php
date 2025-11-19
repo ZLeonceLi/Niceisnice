@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Lieu;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Entity\Member;
 
 /**
  * @extends ServiceEntityRepository<Lieu>
@@ -40,4 +41,18 @@ class LieuRepository extends ServiceEntityRepository
     //            ->getOneOrNullResult()
     //        ;
     //    }
+    /**
+     * @return Lieu[] Returns an array of Lieu objects for a member
+     */
+    public function findMemberLieux(Member $member): array
+    {
+            return $this->createQueryBuilder('l')
+                    ->leftJoin('l.catalogue', 'c')
+                    ->andWhere('c.member = :member')
+                    ->setParameter('member', $member)
+                    ->getQuery()
+                    ->getResult()
+            ;
+    }
+
 }

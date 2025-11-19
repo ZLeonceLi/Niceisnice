@@ -7,81 +7,74 @@ use App\Entity\Catalogue;
 use App\Entity\Lieu;
 use App\Entity\Member;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
-class AppFixtures extends Fixture
+class AppFixtures extends Fixture implements DependentFixtureInterface
 {
-    // Constants for references
-    private const MEMBER_LEONCE = 'member-leonce';
-    private const MEMBER_LAURA = 'member-laura';
-    private const MEMBER_ELISA = 'member-elisa';
-
+    // Constants for references (catalogues)
     private const CATALOGUE_LEONCE = 'catalogue-leonce';
     private const CATALOGUE_LAURA = 'catalogue-laura';
     private const CATALOGUE_ELISA = 'catalogue-elisa';
 
+    public function getDependencies(): array
+    {
+        return [
+            MemberFixtures::class,
+        ];
+    }
+
     public function load(ObjectManager $manager): void
     {
-        // Étape 1 : Créer les membres
-        foreach ($this->membersGenerator() as [$name, $email, $plainPassword, $memberRef]) {
-            $member = new Member();
-            $password = $this->hasher->hashPassword($member, $plainPassword);
-            $member->setEmail($email);
-            $member->setPassword($password);
-            $member->setName($name);
-
-            $manager->persist($member);
-            $manager->flush(); // Flush pour avoir un ID
-
-            // Sauvegarder la référence
-            $this->addReference($memberRef, $member);
-        }
-
-        // Étape 2 : Créer les catalogues (inventaires)
-        foreach ($this->cataloguesGenerator() as [$nom, $catalogueRef, $memberRef]) {
+        // Étape 1 : Créer les catalogues en chargeant les membres par email
+        foreach ($this->cataloguesGenerator() as [$nom, $catalogueRef, $memberEmail]) {
             $catalogue = new Catalogue();
             $catalogue->setNom($nom);
 
-            // Lier au membre
-            $member = $this->getReference($memberRef, Member::class);
-            $member->setCatalogue($catalogue);
+            // Charger le membre par son email depuis la base de données
+            if ($memberEmail) {
+                $member = $manager->getRepository(Member::class)->findOneBy(['email' => $memberEmail]);
+                if ($member) {
+                    $member->setCatalogue($catalogue);
+                }
+            }
 
             $manager->persist($catalogue);
-            $manager->flush(); // Flush pour avoir un ID
+            $manager->flush();
 
-            // Sauvegarder la référence
             $this->addReference($catalogueRef, $catalogue);
         }
 
-        // Étape 3 : Créer les lieux dans les catalogues
         $lieux = [];
         foreach ($this->lieuxGenerator() as [$nom, $type, $catalogueRef]) {
             $lieu = new Lieu();
             $lieu->setNom($nom);
             $lieu->setType($type);
 
-            // Lier au catalogue
             $catalogue = $this->getReference($catalogueRef, Catalogue::class);
             $lieu->setCatalogue($catalogue);
 
             $manager->persist($lieu);
-            $lieux[] = $lieu; // Garder en mémoire pour les carnets
+            $lieux[] = $lieu; 
         }
         $manager->flush();
 
-        // Étape 4 : Créer les carnets (galeries)
-        foreach ($this->carnetsGenerator() as [$titre, $description, $isPublic, $memberRef, $lieuxIndices]) {
+        // Étape 3 : Créer les carnets en chargeant les membres par email
+        foreach ($this->carnetsGenerator() as [$titre, $description, $isPublic, $memberEmail, $lieuxIndices]) {
             $carnet = new Carnet();
             $carnet->setTitre($titre);
             $carnet->setDescription($description);
             $carnet->setIsPublic($isPublic);
 
-            // Lier au membre auteur
-            $member = $this->getReference($memberRef, Member::class);
-            $carnet->setAuteur($member);
+            // Charger le membre auteur par son email depuis la base de données
+            if ($memberEmail) {
+                $member = $manager->getRepository(Member::class)->findOneBy(['email' => $memberEmail]);
+                if ($member) {
+                    $carnet->setAuteur($member);
+                }
+            }
 
-            // Ajouter les lieux au carnet (ManyToMany)
             foreach ($lieuxIndices as $index) {
                 if (isset($lieux[$index])) {
                     $carnet->addLieux($lieux[$index]);
@@ -90,6 +83,8 @@ class AppFixtures extends Fixture
 
             $manager->persist($carnet);
         }
+
+        
 
         $manager->flush();
     }
@@ -102,27 +97,15 @@ class AppFixtures extends Fixture
     }
 
     /**
-     * Generates initialization data for members :
-     * [name, email, plain text password, member reference]
-     * @return \Generator
-     */
-    private function membersGenerator()
-    {
-        yield ['Leonce', 'leonce@localhost', '123456', self::MEMBER_LEONCE];
-        yield ['Laura', 'laura@localhost', '123456', self::MEMBER_LAURA];
-        yield ['Elisa', 'elisa@localhost', '123456', self::MEMBER_ELISA];
-    }
-
-    /**
      * Generates initialization data for catalogues :
-     * [nom, catalogue reference, member reference]
+     * [nom, catalogue reference, member email]
      * @return \Generator
      */
     private function cataloguesGenerator()
     {
-        yield ['Catalogue de Leonce', self::CATALOGUE_LEONCE, self::MEMBER_LEONCE];
-        yield ['Catalogue de Laura', self::CATALOGUE_LAURA, self::MEMBER_LAURA];
-        yield ['Catalogue de Elisa', self::CATALOGUE_ELISA, self::MEMBER_ELISA];
+        yield ['Catalogue de Leonce', self::CATALOGUE_LEONCE, 'leonce@localhost'];
+        yield ['Catalogue de Laura', self::CATALOGUE_LAURA, 'laura@localhost'];
+        yield ['Catalogue de Elisa', self::CATALOGUE_ELISA, 'elisa@localhost'];
     }
 
     /**
@@ -161,7 +144,7 @@ class AppFixtures extends Fixture
 
     /**
      * Generates initialization data for carnets :
-     * [titre, description, isPublic, member reference, array of lieu indices]
+     * [titre, description, isPublic, member email, array of lieu indices]
      * @return \Generator
      */
     private function carnetsGenerator()
@@ -171,7 +154,7 @@ class AppFixtures extends Fixture
             'Mes Plages Préférées',
             'Collection des plus belles plages de Nice',
             true,
-            self::MEMBER_LEONCE,
+            'leonce@localhost',
             [0] // Promenade Des Anglais
         ];
 
@@ -179,7 +162,7 @@ class AppFixtures extends Fixture
             'Endroits Culturels',
             'Mes lieux culturels favoris à Nice',
             true,
-            self::MEMBER_LEONCE,
+            'leonce@localhost',
             [1, 3] // Colline du Château, MAMAC
         ];
 
@@ -187,7 +170,7 @@ class AppFixtures extends Fixture
             'Carnet Privé',
             'Mes découvertes secrètes',
             false,
-            self::MEMBER_LEONCE,
+            'leonce@localhost',
             [2, 4] // Place Masséna, Babbo Mio
         ];
 
@@ -196,7 +179,7 @@ class AppFixtures extends Fixture
             'Parcs et Nature',
             'Les meilleurs endroits pour se détendre',
             true,
-            self::MEMBER_LAURA,
+            'laura@localhost',
             [6, 7] // Coulée Verte, Parc Phoenix
         ];
 
@@ -204,7 +187,7 @@ class AppFixtures extends Fixture
             'Sorties Entre Amis',
             'Bars et lieux de sortie',
             true,
-            self::MEMBER_LAURA,
+            'laura@localhost',
             [9] // Trafalbar
         ];
 
@@ -212,7 +195,7 @@ class AppFixtures extends Fixture
             'Mes Favoris Privés',
             'Liste personnelle',
             false,
-            self::MEMBER_LAURA,
+            'laura@localhost',
             [5, 8] // Cours Saleya, Baie des Anges
         ];
 
@@ -221,7 +204,7 @@ class AppFixtures extends Fixture
             'Musées de Nice',
             'Tour complet des musées',
             true,
-            self::MEMBER_ELISA,
+            'elisa@localhost',
             [14, 15] // Musée Matisse, Musée Marc Chagall
         ];
 
@@ -229,7 +212,7 @@ class AppFixtures extends Fixture
             'Architecture et Monuments',
             'Les plus beaux monuments',
             true,
-            self::MEMBER_ELISA,
+            'elisa@localhost',
             [12, 13] // Opéra de Nice, Le Vieux Port
         ];
 
@@ -237,7 +220,7 @@ class AppFixtures extends Fixture
             'Bars et Restaurants',
             'Mes adresses préférées',
             true,
-            self::MEMBER_ELISA,
+            'elisa@localhost',
             [11, 16, 17] // Waka Bar, Mama Mia, Le Wayn's
         ];
 
@@ -245,7 +228,7 @@ class AppFixtures extends Fixture
             'Week-end à Nice',
             'Programme complet pour un week-end',
             false,
-            self::MEMBER_ELISA,
+            'elisa@localhost',
             [10, 14, 18, 19] // Place Garibaldi, Musée Matisse, Plage Mala, Avenue Jean Médecin
         ];
     }

@@ -17,11 +17,66 @@ use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 #[Route('/carnet')]
 final class CarnetController extends AbstractController
 {
+    /**
+     * Check if the current user can access the given carnet.
+     * Rules:
+     * - Public carnets: accessible by everyone
+     * - Private carnets: accessible only by owner and admins
+     */
+    private function canAccessCarnet(Carnet $carnet): bool
+    {
+        // Public carnets are accessible by everyone
+        if ($carnet->isPublic()) {
+            return true;
+        }
+
+        // Get current user
+        $user = $this->getUser();
+
+        // Anonymous users cannot access private carnets
+        if (!$user instanceof Member) {
+            return false;
+        }
+
+        // Admins can access everything
+        if (in_array('ROLE_ADMIN', $user->getRoles())) {
+            return true;
+        }
+
+        // Owner can access their own private carnets
+        return $carnet->getAuteur() === $user;
+    }
+
+    /**
+     * Check if the current user can modify the given carnet.
+     * Only the owner and admins can modify a carnet.
+     */
+    private function canModifyCarnet(Carnet $carnet): bool
+    {
+        $user = $this->getUser();
+
+        // Must be authenticated
+        if (!$user instanceof Member) {
+            return false;
+        }
+
+        // Admins can modify everything
+        if (in_array('ROLE_ADMIN', $user->getRoles())) {
+            return true;
+        }
+
+        // Owner can modify their own carnets
+        return $carnet->getAuteur() === $user;
+    }
+
     #[Route(name: 'app_carnet_index', methods: ['GET'])]
     public function index(CarnetRepository $carnetRepository): Response
     {
+        $user = $this->getUser();
+        $member = $user instanceof Member ? $user : null;
+
         return $this->render('carnet/index.html.twig', [
-            'carnets' => $carnetRepository->findBy(['isPublic' => true]),
+            'carnets' => $carnetRepository->findAccessibleCarnets($member),
         ]);
     }
 
@@ -49,6 +104,13 @@ final class CarnetController extends AbstractController
     #[Route('/{id}', name: 'app_carnet_show', methods: ['GET'])]
     public function show(Carnet $carnet): Response
     {
+        // Check if user can access this carnet
+        if (!$this->canAccessCarnet($carnet)) {
+            throw $this->createAccessDeniedException(
+                'You cannot access this carnet.'
+            );
+        }
+
         return $this->render('carnet/show.html.twig', [
             'carnet' => $carnet,
         ]);
@@ -57,6 +119,13 @@ final class CarnetController extends AbstractController
     #[Route('/{id}/edit', name: 'app_carnet_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Carnet $carnet, EntityManagerInterface $entityManager): Response
     {
+        // Check if user can modify this carnet
+        if (!$this->canModifyCarnet($carnet)) {
+            throw $this->createAccessDeniedException(
+                'You cannot edit this carnet.'
+            );
+        }
+
         $form = $this->createForm(CarnetType::class, $carnet);
         $form->handleRequest($request);
 
@@ -77,6 +146,13 @@ final class CarnetController extends AbstractController
     #[Route('/{id}', name: 'app_carnet_delete', methods: ['POST'])]
     public function delete(Request $request, Carnet $carnet, EntityManagerInterface $entityManager): Response
     {
+        // Check if user can modify this carnet
+        if (!$this->canModifyCarnet($carnet)) {
+            throw $this->createAccessDeniedException(
+                'You cannot delete this carnet.'
+            );
+        }
+
         $memberId = $carnet->getAuteur()->getId();
 
         if ($this->isCsrfTokenValid('delete'.$carnet->getId(), $request->getPayload()->getString('_token'))) {
@@ -85,14 +161,6 @@ final class CarnetController extends AbstractController
         }
 
         return $this->redirectToRoute('app_member_show', ['id' => $memberId], Response::HTTP_SEE_OTHER);
-    } 
-
-    #[Route('/lieu/{id}', name: 'app_carnet_lieu_show', methods: ['GET'])]
-    public function showLieu(Lieu $lieu): Response
-    {
-        return $this->render('carnet/lieu_show.html.twig', [
-            'lieu' => $lieu,
-        ]);
     }
 
     #[Route('/{carnet_id}/lieu/{lieu_id}',
@@ -105,15 +173,19 @@ final class CarnetController extends AbstractController
        Lieu $lieu
     ): Response
    {
+        // Check if user can access this carnet
+        if (!$this->canAccessCarnet($carnet)) {
+            throw $this->createAccessDeniedException(
+                'You cannot access this carnet.'
+            );
+        }
+
         if (!$carnet->getLieux()->contains($lieu)) {
             throw $this->createNotFoundException(
                 "Couldn't find such a lieu in this carnet!"
             );
         }
-        
-        // if(! $[galerie]->isPublished()) {
-        //   throw $this->createAccessDeniedException("You cannot access the requested ressource!");
-        //}
+
        return $this->render('carnet/lieu_show.html.twig', [
            'lieu' => $lieu,
            'carnet' => $carnet,

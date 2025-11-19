@@ -19,6 +19,18 @@
                 <th>Type</th>
                 <td>{{ lieu.type }}</td>
             </tr>
+            <tr>
+                <th>Image</th>
+                <td>
+                    {% if lieu.imageName %}
+                        <img src="{{ vich_uploader_asset(lieu, 'imageFile') }}"
+                             alt="{{ lieu.nom }}"
+                             style="max-width: 500px; height: auto;"/>
+                    {% else %}
+                        <em>Aucune image</em>
+                    {% endif %}
+                </td>
+            </tr>
         </tbody>
     </table>
 
@@ -28,3 +40,4 @@
 
     {{ include('lieu/_delete_form.html.twig') }}
 {% endblock %}
+
