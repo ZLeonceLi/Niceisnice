@@ -59,9 +59,8 @@ final class LieuController extends AbstractController
             // Authenticated user sees their own lieux
             $lieux = $lieuRepository->findMemberLieux($member);
         } else {
-            // For debugging: show all lieux if not authenticated
-            // TODO: Change this to [] in production to hide from anonymous users
-            $lieux = $lieuRepository->findAll();
+            // Anonymous users cannot see any lieux
+            $lieux = [];
         }
 
         return $this->render('lieu/index.html.twig', [

@@ -11,3 +11,16 @@ bootstrap_menu:
         carnets:
           label: 'Carnets'
           route: 'app_carnet_index'
+
+    anonymousaccount:
+      items:
+        login:
+          label: 'Login'
+          route: 'app_login'
+
+    account:
+      items:
+        logout:
+          label: 'Logout'
+          route: 'app_logout'
+          roles: ['ROLE_USER']

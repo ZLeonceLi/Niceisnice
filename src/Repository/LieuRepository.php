@@ -47,8 +47,9 @@ class LieuRepository extends ServiceEntityRepository
     public function findMemberLieux(Member $member): array
     {
             return $this->createQueryBuilder('l')
-                    ->leftJoin('l.catalogue', 'c')
-                    ->andWhere('c.member = :member')
+                    ->innerJoin('l.catalogue', 'c')
+                    ->innerJoin('App\Entity\Member', 'm', 'WITH', 'm.catalogue = c')
+                    ->andWhere('m = :member')
                     ->setParameter('member', $member)
                     ->getQuery()
                     ->getResult()

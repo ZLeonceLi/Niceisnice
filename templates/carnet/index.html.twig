@@ -26,7 +26,9 @@
                 <td>{{ carnet.auteur ? carnet.auteur.name : 'N/A' }}</td>
                 <td>
                     <a href="{{ path('app_carnet_show', {'id': carnet.id}) }}">show</a>
-                    <a href="{{ path('app_carnet_edit', {'id': carnet.id}) }}">edit</a>
+                    {% if is_granted('ROLE_USER') %}
+                        <a href="{{ path('app_carnet_edit', {'id': carnet.id}) }}">edit</a>
+                    {% endif %}
                 </td>
             </tr>
         {% else %}

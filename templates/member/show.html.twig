@@ -45,7 +45,9 @@
                 <td>{{ carnet.isPublic ? 'Yes' : 'No' }}</td>
                 <td>
                     <a href="{{ path('app_carnet_show', {'id': carnet.id}) }}">show</a>
-                    <a href="{{ path('app_carnet_edit', {'id': carnet.id}) }}">edit</a>
+                    {% if is_granted('ROLE_USER') %}
+                        <a href="{{ path('app_carnet_edit', {'id': carnet.id}) }}">edit</a>
+                    {% endif %}
                 </td>
             </tr>
         {% else %}
@@ -56,6 +58,8 @@
         </tbody>
     </table>
 
-    <a href="{{ path('app_carnet_new', {'id': member.id}) }}">Create new carnet</a>
+    {% if is_granted('ROLE_USER') %}
+        <a href="{{ path('app_carnet_new', {'id': member.id}) }}">Create new carnet</a>
+    {% endif %}
 
 {% endblock %}

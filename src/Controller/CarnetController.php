@@ -173,23 +173,34 @@ final class CarnetController extends AbstractController
        Lieu $lieu
     ): Response
    {
-        // Check if user can access this carnet
-        if (!$this->canAccessCarnet($carnet)) {
-            throw $this->createAccessDeniedException(
-                'You cannot access this carnet.'
-            );
-        }
-
+        // Step 19.4: Check if the lieu belongs to this carnet
         if (!$carnet->getLieux()->contains($lieu)) {
             throw $this->createNotFoundException(
                 "Couldn't find such a lieu in this carnet!"
             );
         }
 
-       return $this->render('carnet/lieu_show.html.twig', [
-           'lieu' => $lieu,
-           'carnet' => $carnet,
-       ]);
+        // Step 19.4: Check access rights to the carnet
+        $hasAccess = false;
+        if ($this->isGranted('ROLE_ADMIN') || $carnet->isPublic()) {
+            $hasAccess = true;
+        }
+        else {
+            $member = $this->getUser();
+            if ($member && ($member == $carnet->getAuteur())) {
+                $hasAccess = true;
+            }
+        }
+        if (!$hasAccess) {
+            throw $this->createAccessDeniedException(
+                "You cannot access the requested resource!"
+            );
+        }
+
+        return $this->render('carnet/lieu_show.html.twig', [
+            'lieu' => $lieu,
+            'carnet' => $carnet,
+        ]);
    }
 
 }
