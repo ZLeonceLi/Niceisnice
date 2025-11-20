@@ -2,16 +2,21 @@
 {% block title %}Catalogues{% endblock %}
 
 {% block body %}
-    <h1>Catalogues</h1>
+<div class="container py-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h1 class="text-center mb-4">Catalogues</h1>
 
+            <ul>
+            {%  for catalogue in catalogues %}
+                <li><a href="{{ path('app_catalogue_show', {'id': catalogue.id})}}">{{catalogue.nom}}</a></li>
+            {% endfor %}
+            </ul>
 
-    <table class="table">
-        <li>
-        {%  for catalogue in catalogues %}
-            <ul><a href="{{ path('app_catalogue_show', {'id': catalogue.id})}}">{{catalogue.nom}}</a></ul>
-        {% endfor %} 
-        </li>
-
-    <a href="{{ path('app_index') }}">back to home</a>
-
+            <div class="text-center">
+                <a href="{{ path('app_index') }}">retour à l'accueil</a>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

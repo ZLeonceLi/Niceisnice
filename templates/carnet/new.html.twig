@@ -1,11 +1,23 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Carnet{% endblock %}
+{% block title %}Nouveau Carnet{% endblock %}
 
 {% block body %}
-    <h1>Create new Carnet</h1>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h1 class="text-center mb-4">Créer un nouveau Carnet</h1>
 
-    {{ include('carnet/_form.html.twig') }}
+                    {{ include('carnet/_form.html.twig') }}
 
-    <a href="{{ path('app_carnet_index') }}">back to list</a>
+                    <div class="text-center mt-3">
+                        <a href="{{ path('app_carnet_index') }}">retour à la liste des carnets</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

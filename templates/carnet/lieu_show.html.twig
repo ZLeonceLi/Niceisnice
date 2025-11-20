@@ -3,22 +3,30 @@
 {% block title %}Lieu{% endblock %}
 
 {% block body %}
-    <h1>{{ lieu.nom }}</h1>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h1 class="text-center mb-4">{{ lieu.nom }}</h1>
 
-    <div style="margin: 20px 0;">
-        <p><strong>Type:</strong> {{ lieu.type }}</p>
+                    <p class="text-center"><strong>Type:</strong> {{ lieu.type }}</p>
 
-        {% if lieu.imageName %}
-            <div style="margin-top: 20px;">
-                <img src="{{ vich_uploader_asset(lieu, 'imageFile') }}"
-                     alt="{{ lieu.nom }}"
-                     style="max-width: 500px; height: auto; border-radius: 5px;"/>
+                    {% if lieu.imageName %}
+                        <div class="text-center mt-4">
+                            <img src="{{ vich_uploader_asset(lieu, 'imageFile') }}"
+                                 alt="{{ lieu.nom }}"
+                                 class="img-fluid"
+                                 style="max-width: 500px;"/>
+                        </div>
+                    {% endif %}
+
+                    <div class="text-center mt-4">
+                        <a href="{{ path('app_carnet_show', { 'id': carnet.id}) }}">Retour au carnet</a>
+                    </div>
+                </div>
             </div>
-        {% endif %}
+        </div>
     </div>
-
-    <div style="margin-top: 20px;">
-        <a href="{{ path('app_carnet_show', { 'id': carnet.id}) }}">Retour au carnet</a>
-    </div>
-
+</div>
 {% endblock %}

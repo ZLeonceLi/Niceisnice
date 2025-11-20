@@ -3,8 +3,19 @@
 {% block title %}Bienvenue!{% endblock %}
 
 {% block body %}
-        <h1>☀️ Bienvenue ! ☀️</h1>
-        <p>Bienvenue sur le site où chaque utilisateur recensent et partagent leurs lieux de sortie à Nice dans des carnets 🗒️</p>
-        <p>Ce projet fait honneur à la ville de Nice.</p>
-        <p><a href="{{ path('app_carnet_index') }}">Voir la liste des carnets</a></p>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body text-center p-5">
+                    <h1 class="display-7 mb-7">☀️ Bienvenue ! ☀️</h1>
+                    <p class="lead mb-4">Bienvenue sur le site où chaque utilisateur recensent et partagent leurs lieux de sortie à Nice dans des carnets 🗒️</p>
+                    <p class="text-muted mb-4">Ce projet fait honneur à la ville de Nice</p>
+                    <p class="text-muted mb-4">˖°𓇼🌊⋆🐚🫧</p>
+                    <p><a href="{{ path('app_carnet_index') }}">Voir la liste des carnets</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

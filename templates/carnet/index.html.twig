@@ -3,39 +3,45 @@
 {% block title %}Carnet index{% endblock %}
 
 {% block body %}
-    <h1>Carnet index</h1>
+<div class="container py-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h1 class="text-center mb-4">Carnet index</h1>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Titre</th>
-                <th>Description</th>
-                <th>IsPublic</th>
-                <th>Auteur</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for carnet in carnets %}
-            <tr>
-                <td>{{ carnet.id }}</td>
-                <td>{{ carnet.titre }}</td>
-                <td>{{ carnet.description }}</td>
-                <td>{{ carnet.isPublic ? 'Yes' : 'No' }}</td>
-                <td>{{ carnet.auteur ? carnet.auteur.name : 'N/A' }}</td>
-                <td>
-                    <a href="{{ path('app_carnet_show', {'id': carnet.id}) }}">show</a>
-                    {% if is_granted('ROLE_USER') %}
-                        <a href="{{ path('app_carnet_edit', {'id': carnet.id}) }}">edit</a>
-                    {% endif %}
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="6">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Titre</th>
+                        <th>Description</th>
+                        <th>IsPublic</th>
+                        <th>Auteur</th>
+                        <th>actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for carnet in carnets %}
+                    <tr>
+                        <td>{{ carnet.id }}</td>
+                        <td>{{ carnet.titre }}</td>
+                        <td>{{ carnet.description }}</td>
+                        <td>{{ carnet.isPublic ? 'Yes' : 'No' }}</td>
+                        <td>{{ carnet.auteur ? carnet.auteur.name : 'N/A' }}</td>
+                        <td>
+                            <a href="{{ path('app_carnet_show', {'id': carnet.id}) }}">voir</a>
+                            {% if is_granted('ROLE_USER') %}
+                                <a href="{{ path('app_carnet_edit', {'id': carnet.id}) }}">modifier</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center">no records found</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 {% endblock %}

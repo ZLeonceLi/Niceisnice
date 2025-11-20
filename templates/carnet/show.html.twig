@@ -3,51 +3,66 @@
 {% block title %}Carnet{% endblock %}
 
 {% block body %}
-    <h1>Carnet</h1>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h1 class="text-center mb-4">Carnet</h1>
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ carnet.id }}</td>
-            </tr>
-            <tr>
-                <th>Titre</th>
-                <td>{{ carnet.titre }}</td>
-            </tr>
-            <tr>
-                <th>Description</th>
-                <td>{{ carnet.description }}</td>
-            </tr>
-            <tr>
-                <th>IsPublic</th>
-                <td>{{ carnet.isPublic ? 'Yes' : 'No' }}</td>
-            </tr>
-            <tr>
-                <th>Auteur</th>
-                <td>{{ carnet.auteur ? carnet.auteur.name : 'N/A' }}</td>
-            </tr>
-        </tbody>
-    </table>
+                    <table class="table">
+                        <tbody>
+                            <tr>
+                                <th>Id</th>
+                                <td>{{ carnet.id }}</td>
+                            </tr>
+                            <tr>
+                                <th>Titre</th>
+                                <td>{{ carnet.titre }}</td>
+                            </tr>
+                            <tr>
+                                <th>Description</th>
+                                <td>{{ carnet.description }}</td>
+                            </tr>
+                            <tr>
+                                <th>IsPublic</th>
+                                <td>{{ carnet.isPublic ? 'Yes' : 'No' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Auteur</th>
+                                <td>{{ carnet.auteur ? carnet.auteur.name : 'N/A' }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
 
-    <a href="{{ path('app_member_show', {'id': carnet.auteur.id}) }}">back to member</a>
+                    <div class="text-center">
+                        <a href="{{ path('app_member_show', {'id': carnet.auteur.id}) }}">retour au membre</a>
 
-    <a href="{{ path('app_carnet_edit', {'id': carnet.id}) }}">edit</a>
+                        <a href="{{ path('app_carnet_edit', {'id': carnet.id}) }}">modifier</a>
 
-    {{ include('carnet/_delete_form.html.twig') }}
-    
-    <h2>Lieux</h2>
-<ul>
-    {% for lieu in carnet.lieux %}
-    <li>
-        <a href="{{ path('app_carnet_lieu_show',
-                    {
-                        'carnet_id': carnet.id,
-                        'lieu_id': lieu.id
-                    }
-                ) }}">{{ lieu.nom }} ({{ lieu.type }})</a>
-    </li>
-    {% endfor %}
-</ul>
+                        {{ include('carnet/_delete_form.html.twig') }}
+                    </div>
+                </div>
+            </div>
 
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="text-center mb-3">Lieux</h2>
+                    <ul>
+                        {% for lieu in carnet.lieux %}
+                        <li>
+                            <a href="{{ path('app_carnet_lieu_show',
+                                        {
+                                            'carnet_id': carnet.id,
+                                            'lieu_id': lieu.id
+                                        }
+                                    ) }}">{{ lieu.nom }} ({{ lieu.type }})</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

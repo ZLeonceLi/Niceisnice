@@ -2,46 +2,65 @@
 {% block title %}Catalogue n°{{ catalogue.id }}{% endblock %}
 
 {% block body %}
-    <h1>Catalogue</h1>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h1 class="text-center mb-4">Catalogue</h1>
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ catalogue.id }}</td>
-            </tr>
-            <tr>
-                <th>nom</th>
-                <td>{{ catalogue.nom }}</td>
-            </tr>
-            <tr>
-                <th>lieux</th>
-                <td>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px;">
+                    <table class="table">
+                        <tbody>
+                            <tr>
+                                <th>Id</th>
+                                <td>{{ catalogue.id }}</td>
+                            </tr>
+                            <tr>
+                                <th>nom</th>
+                                <td>{{ catalogue.nom }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="text-center mb-4">Lieux</h2>
+
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
                         {% for lieux in catalogue.lieux %}
-                        <div style="border: 1px solid #ddd; padding: 10px; border-radius: 5px;">
-                            {% if lieux.imageName %}
-                                <img src="{{ vich_uploader_asset(lieux, 'imageFile') }}"
-                                     alt="{{ lieux.nom }}"
-                                     style="width: 100%; height: 200px; object-fit: cover; border-radius: 5px;"/>
-                            {% else %}
-                                <div style="width: 100%; height: 200px; background-color: #f0f0f0; display: flex; align-items: center; justify-content: center; border-radius: 5px;">
-                                    <em>Pas d'image</em>
+                        <div class="col">
+                            <div class="card h-100">
+                                {% if lieux.imageName %}
+                                    <img src="{{ vich_uploader_asset(lieux, 'imageFile') }}"
+                                         alt="{{ lieux.nom }}"
+                                         class="card-img-top"
+                                         style="height: 200px; object-fit: cover;"/>
+                                {% else %}
+                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center"
+                                         style="height: 200px;">
+                                        <em>Pas d'image</em>
+                                    </div>
+                                {% endif %}
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">{{ lieux.nom }}</h5>
+                                    <p class="card-text text-muted">{{ lieux.type }}</p>
+                                    <a href="{{ path('app_lieu_show', {'id': lieux.id}) }}">Voir détails</a>
                                 </div>
-                            {% endif %}
-                            <h4 style="margin: 10px 0 5px 0;">{{ lieux.nom }}</h4>
-                            <p style="margin: 0; color: #666;">{{ lieux.type }}</p>
-                            <a href="{{ path('app_lieu_show', {'id': lieux.id}) }}" style="display: inline-block; margin-top: 10px;">Voir détails</a>
+                            </div>
                         </div>
                         {% endfor %}
                     </div>
-                </td>
-        </tbody>
-    </table>
+                </div>
+            </div>
 
-    <a href="{{ path('app_member_show', {'id': catalogue.member.id}) }}">back to member</a>
-    
-    <a href="{{ path('app_lieu_new', {'id': catalogue.id}) }}">Add new</a>
+            <div class="text-center">
+                <a href="{{ path('app_member_show', {'id': catalogue.member.id}) }}">back to member</a>
 
-
+                <a href="{{ path('app_lieu_new', {'id': catalogue.id}) }}">Add new</a>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

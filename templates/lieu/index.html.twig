@@ -1,48 +1,53 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Lieu index{% endblock %}
+{% block title %}Liste des lieux{% endblock %}
 
 {% block body %}
-    <h1>Lieu index</h1>
+<div class="container py-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h1 class="text-center mb-4">Liste des lieux</h1>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Image</th>
-                <th>Nom</th>
-                <th>Type</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for lieu in lieux %}
-            <tr>
-                <td>{{ lieu.id }}</td>
-                <td>
-                    {% if lieu.imageName %}
-                        <img src="{{ vich_uploader_asset(lieu, 'imageFile') }}"
-                             alt="{{ lieu.nom }}"
-                             style="max-width: 100px; height: auto;"/>
-                    {% else %}
-                        <em>-</em>
-                    {% endif %}
-                </td>
-                <td>{{ lieu.nom }}</td>
-                <td>{{ lieu.type }}</td>
-                <td>
-                    <a href="{{ path('app_lieu_show', {id: lieu.id}) }}">show</a>
-                    {% if is_granted('ROLE_USER') %}
-                        <a href="{{ path('app_lieu_edit', {'id': lieu.id}) }}">edit</a>
-                    {% endif %}
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="5">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Image</th>
+                        <th>Nom</th>
+                        <th>Type</th>
+                        <th>actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for lieu in lieux %}
+                    <tr>
+                        <td>{{ lieu.id }}</td>
+                        <td>
+                            {% if lieu.imageName %}
+                                <img src="{{ vich_uploader_asset(lieu, 'imageFile') }}"
+                                     alt="{{ lieu.nom }}"
+                                     style="max-width: 100px; height: auto;"/>
+                            {% else %}
+                                <em>-</em>
+                            {% endif %}
+                        </td>
+                        <td>{{ lieu.nom }}</td>
+                        <td>{{ lieu.type }}</td>
+                        <td>
+                            <a href="{{ path('app_lieu_show', {id: lieu.id}) }}">voir</a>
+                            {% if is_granted('ROLE_USER') %}
+                                <a href="{{ path('app_lieu_edit', {'id': lieu.id}) }}">modifier</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center">no records found</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 {% endblock %}

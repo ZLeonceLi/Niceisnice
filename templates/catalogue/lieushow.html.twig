@@ -3,28 +3,40 @@
 {% block title %}Lieu{% endblock %}
 
 {% block body %}
-    <h1>Lieu</h1>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h1 class="text-center mb-4">Lieu</h1>
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ lieu.id }}</td>
-            </tr>
-            <tr>
-                <th>Nom</th>
-                <td>{{ lieu.nom }}</td>
-            </tr>
-            <tr>
-                <th>Type</th>
-                <td>{{ lieu.type }}</td>
-            </tr>
-        </tbody>
-    </table>
+                    <table class="table">
+                        <tbody>
+                            <tr>
+                                <th>Id</th>
+                                <td>{{ lieu.id }}</td>
+                            </tr>
+                            <tr>
+                                <th>Nom</th>
+                                <td>{{ lieu.nom }}</td>
+                            </tr>
+                            <tr>
+                                <th>Type</th>
+                                <td>{{ lieu.type }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
 
-    <a href="{{ path('app_lieu_index') }}">back to list</a>
+                    <div class="text-center">
+                        <a href="{{ path('app_lieu_index') }}">retour à la liste des lieux</a>
 
-    <a href="{{ path('app_lieu_edit', {'id': lieu.id}) }}">edit</a>
+                        <a href="{{ path('app_lieu_edit', {'id': lieu.id}) }}">modifier</a>
 
-    {{ include('lieu/_delete_form.html.twig') }}
+                        {{ include('lieu/_delete_form.html.twig') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
