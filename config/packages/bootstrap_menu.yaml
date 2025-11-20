@@ -5,12 +5,15 @@ bootstrap_menu:
         lieux:
           label: 'Lieux'
           route: 'app_lieu_index'
+          roles: ['ROLE_USER']
         catalogues:
           label: 'Catalogues'
           route: 'catalogue_list'
+          roles: ['ROLE_USER']
         carnets:
           label: 'Carnets'
           route: 'app_carnet_index'
+          roles: ['ROLE_USER']
 
     anonymousaccount:
       items:

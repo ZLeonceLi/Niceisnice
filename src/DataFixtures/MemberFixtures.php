@@ -20,13 +20,13 @@ class MemberFixtures extends Fixture
     public function load(ObjectManager $manager): void
     {
         // Créer les membres de test
-        foreach ($this->membersDataGenerator() as [$name, $email, $plainPassword]) {
+        foreach ($this->membersDataGenerator() as [$name, $email, $plainPassword, $roles]) {
             $member = new Member();
             $password = $this->hasher->hashPassword($member, $plainPassword);
             $member->setEmail($email);
             $member->setPassword($password);
             $member->setName($name);
-            $member->setRoles(['ROLE_USER']);
+            $member->setRoles($roles);
 
             $manager->persist($member);
             $manager->flush(); // Flush pour avoir un ID
@@ -38,8 +38,9 @@ class MemberFixtures extends Fixture
 
     private function membersDataGenerator()
     {
-        yield ['Leonce', 'leonce@localhost', '123456'];
-        yield ['Laura', 'laura@localhost', '123456'];
-        yield ['Elisa', 'elisa@localhost', '123456'];
+        // Format: [name, email, password, roles]
+        yield ['Leonce', 'leonce@localhost', '123456', ['ROLE_ADMIN']];
+        yield ['Laura', 'laura@localhost', '123456', ['ROLE_USER']];
+        yield ['Elisa', 'elisa@localhost', '123456', ['ROLE_USER']];
     }
 }
