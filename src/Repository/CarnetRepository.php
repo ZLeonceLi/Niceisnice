@@ -30,16 +30,13 @@ class CarnetRepository extends ServiceEntityRepository
     {
         $qb = $this->createQueryBuilder('c');
 
-        // If user is admin, return all carnets
         if ($member && in_array('ROLE_ADMIN', $member->getRoles())) {
             return $qb->getQuery()->getResult();
         }
 
-        // Start with public carnets
         $qb->where('c.isPublic = :isPublic')
            ->setParameter('isPublic', true);
 
-        // Add private carnets owned by the authenticated user
         if ($member) {
             $qb->orWhere('c.auteur = :auteur')
                ->setParameter('auteur', $member);

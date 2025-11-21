@@ -23,17 +23,14 @@ class CatalogueController extends AbstractController
     {
         $user = $this->getUser();
 
-        // Anonymous users cannot access catalogues
         if (!$user instanceof Member) {
             return false;
         }
 
-        // Admins can access everything
         if (in_array('ROLE_ADMIN', $user->getRoles())) {
             return true;
         }
 
-        // Owner can access their own catalogue
         return $catalogue->getMember() === $user;
     }
 
@@ -47,11 +44,9 @@ class CatalogueController extends AbstractController
         } else {
             $member = $this->getUser();
 
-            // If user is not authenticated, show empty list
             if (!$member instanceof Member) {
                 $catalogues = [];
             } else {
-                // Use the relationship: member has one catalogue
                 $catalogue = $member->getCatalogue();
                 $catalogues = $catalogue ? [$catalogue] : [];
             }
@@ -78,7 +73,6 @@ class CatalogueController extends AbstractController
             throw $this->createNotFoundException('The catalogue does not exist');
         }
 
-        // Check if user can access this catalogue
         if (!$this->canAccessCatalogue($catalogue)) {
             throw $this->createAccessDeniedException(
                 'You cannot access this catalogue.'
@@ -94,7 +88,6 @@ class CatalogueController extends AbstractController
     #[Route('/catalogue/lieu/{id}', name: 'app_catalogue_lieu_show', methods: ['GET'])]
     public function lieuShow(Lieu $lieu): Response
     {
-        // Check if user can access this lieu (through its catalogue)
         if ($lieu->getCatalogue() && !$this->canAccessCatalogue($lieu->getCatalogue())) {
             throw $this->createAccessDeniedException(
                 'You cannot access this lieu.'

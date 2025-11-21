@@ -19,24 +19,20 @@ class MemberController extends AbstractController
     {
         $user = $this->getUser();
 
-        // Anonymous users cannot access member data
         if (!$user instanceof Member) {
             return false;
         }
 
-        // Admins can access everything
         if (in_array('ROLE_ADMIN', $user->getRoles())) {
             return true;
         }
 
-        // User can access their own data
         return $user === $member;
     }
 
     #[Route(name: 'app_member_index', methods: ['GET'])]
     public function index(MemberRepository $memberRepository): Response
     {
-        // Only admins can see the list of all members
         if (!$this->isGranted('ROLE_ADMIN')) {
             throw $this->createAccessDeniedException(
                 'Only administrators can view the member list.'
@@ -51,7 +47,6 @@ class MemberController extends AbstractController
     #[Route('/{id}', name: 'app_member_show', methods: ['GET'])]
     public function show(Member $member): Response
     {
-        // Check if user can access this member's data
         $hasAccess = $this->isGranted('ROLE_ADMIN') ||
                      ($this->getUser() === $member);
 

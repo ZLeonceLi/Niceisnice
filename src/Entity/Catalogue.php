@@ -70,7 +70,6 @@ class Catalogue
     public function removeLieux(Lieu $lieux): static
     {
         if ($this->lieux->removeElement($lieux)) {
-            // set the owning side to null (unless already changed)
             if ($lieux->getCatalogue() === $this) {
                 $lieux->setCatalogue(null);
             }
@@ -86,7 +85,6 @@ class Catalogue
 
     public function setMember(Member $member): static
     {
-        // set the owning side of the relation if necessary
         if ($member->getCatalogue() !== $this) {
             $member->setCatalogue($this);
         }

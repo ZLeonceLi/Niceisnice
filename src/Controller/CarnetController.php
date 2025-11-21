@@ -25,25 +25,20 @@ final class CarnetController extends AbstractController
      */
     private function canAccessCarnet(Carnet $carnet): bool
     {
-        // Public carnets are accessible by everyone
         if ($carnet->isPublic()) {
             return true;
         }
 
-        // Get current user
         $user = $this->getUser();
 
-        // Anonymous users cannot access private carnets
         if (!$user instanceof Member) {
             return false;
         }
 
-        // Admins can access everything
         if (in_array('ROLE_ADMIN', $user->getRoles())) {
             return true;
         }
 
-        // Owner can access their own private carnets
         return $carnet->getAuteur() === $user;
     }
 
@@ -55,17 +50,14 @@ final class CarnetController extends AbstractController
     {
         $user = $this->getUser();
 
-        // Must be authenticated
         if (!$user instanceof Member) {
             return false;
         }
 
-        // Admins can modify everything
         if (in_array('ROLE_ADMIN', $user->getRoles())) {
             return true;
         }
 
-        // Owner can modify their own carnets
         return $carnet->getAuteur() === $user;
     }
 
@@ -104,7 +96,6 @@ final class CarnetController extends AbstractController
     #[Route('/{id}', name: 'app_carnet_show', methods: ['GET'])]
     public function show(Carnet $carnet): Response
     {
-        // Check if user can access this carnet
         if (!$this->canAccessCarnet($carnet)) {
             throw $this->createAccessDeniedException(
                 'You cannot access this carnet.'
@@ -119,7 +110,6 @@ final class CarnetController extends AbstractController
     #[Route('/{id}/edit', name: 'app_carnet_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Carnet $carnet, EntityManagerInterface $entityManager): Response
     {
-        // Check if user can modify this carnet
         if (!$this->canModifyCarnet($carnet)) {
             throw $this->createAccessDeniedException(
                 'You cannot edit this carnet.'
@@ -146,7 +136,6 @@ final class CarnetController extends AbstractController
     #[Route('/{id}', name: 'app_carnet_delete', methods: ['POST'])]
     public function delete(Request $request, Carnet $carnet, EntityManagerInterface $entityManager): Response
     {
-        // Check if user can modify this carnet
         if (!$this->canModifyCarnet($carnet)) {
             throw $this->createAccessDeniedException(
                 'You cannot delete this carnet.'
@@ -173,14 +162,12 @@ final class CarnetController extends AbstractController
        Lieu $lieu
     ): Response
    {
-        // Step 19.4: Check if the lieu belongs to this carnet
         if (!$carnet->getLieux()->contains($lieu)) {
             throw $this->createNotFoundException(
                 "Couldn't find such a lieu in this carnet!"
             );
         }
 
-        // Step 19.4: Check access rights to the carnet
         $hasAccess = false;
         if ($this->isGranted('ROLE_ADMIN') || $carnet->isPublic()) {
             $hasAccess = true;

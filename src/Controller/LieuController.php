@@ -24,17 +24,14 @@ final class LieuController extends AbstractController
     {
         $user = $this->getUser();
 
-        // Anonymous users cannot access lieux
         if (!$user instanceof Member) {
             return false;
         }
 
-        // Admins can access everything
         if (in_array('ROLE_ADMIN', $user->getRoles())) {
             return true;
         }
 
-        // Owner can access lieux from their catalogue
         return $lieu->getCatalogue()?->getMember() === $user;
     }
 
@@ -53,13 +50,10 @@ final class LieuController extends AbstractController
         $member = $this->getUser();
 
         if ($this->isGranted('ROLE_ADMIN')) {
-            // Admin can see all lieux
             $lieux = $lieuRepository->findAll();
         } elseif ($member instanceof Member) {
-            // Authenticated user sees their own lieux
             $lieux = $lieuRepository->findMemberLieux($member);
         } else {
-            // Anonymous users cannot see any lieux
             $lieux = [];
         }
 
@@ -81,7 +75,6 @@ final class LieuController extends AbstractController
             $entityManager->persist($lieu);
             $entityManager->flush();
 
-            // Redirection unique vers le catalogue
             return $this->redirectToRoute('app_catalogue_show', [
                 'id' => $catalogue->getId()
             ], Response::HTTP_SEE_OTHER);
@@ -90,14 +83,13 @@ final class LieuController extends AbstractController
         return $this->render('lieu/new.html.twig', [
             'lieu' => $lieu,
             'form' => $form,
-            'catalogue' => $catalogue, // Ajout du catalogue au template
+            'catalogue' => $catalogue, 
         ]);
     }
 
     #[Route('/{id}', name: 'app_lieu_show', methods: ['GET'])]
     public function show(Lieu $lieu): Response
     {
-        // Check if user can access this lieu
         if (!$this->canAccessLieu($lieu)) {
             throw $this->createAccessDeniedException(
                 'You cannot access this lieu.'
@@ -112,7 +104,6 @@ final class LieuController extends AbstractController
     #[Route('/{id}/edit', name: 'app_lieu_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Lieu $lieu, EntityManagerInterface $entityManager): Response
     {
-        // Check if user can modify this lieu
         if (!$this->canModifyLieu($lieu)) {
             throw $this->createAccessDeniedException(
                 'You cannot edit this lieu.'
@@ -139,7 +130,6 @@ final class LieuController extends AbstractController
     #[Route('/{id}', name: 'app_lieu_delete', methods: ['POST'])]
     public function delete(Request $request, Lieu $lieu, EntityManagerInterface $entityManager): Response
     {
-        // Check if user can modify this lieu
         if (!$this->canModifyLieu($lieu)) {
             throw $this->createAccessDeniedException(
                 'You cannot delete this lieu.'

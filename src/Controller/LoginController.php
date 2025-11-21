@@ -12,10 +12,8 @@ class LoginController extends AbstractController
      #[Route('/login', name: 'app_login')]
      public function index(AuthenticationUtils $authenticationUtils): Response
      {
-          // get the login error if there is one
           $error = $authenticationUtils->getLastAuthenticationError();
 
-          // last username entered by the user
           $lastUsername = $authenticationUtils->getLastUsername();
 
           return $this->render('login/index.html.twig', [
@@ -27,8 +25,6 @@ class LoginController extends AbstractController
      #[Route('/logout', name: 'app_logout', methods: ['GET', 'POST'])]
     public function logout()
     {
-        // controller can be blank: it will never be called!
-        // The security system intercepts this request
         return new Response();
     }
 }
